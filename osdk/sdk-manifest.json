@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-lawfirm-admin-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiLawfirmAdmin",
+  "ontologySha256": "c7947ff3b6356815b456f918fbcbbd14a335dc8e8d1f590566af3facafef684e",
+  "ontologyMetadataSha256": "cffe9d5506d34fdc37f44bed1aef6a03578d84fbe519e31901ddc966f455d486",
+  "sdkTreeSha256": "d91c0ec249765f3400368d5b11d2cddf75de8d51077f5cc33698b4b44b0e7523",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "0b6ee045a838dac0db3161b5db01c212c01fa9539d22a2c1ac8258e752c5784b"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "7ea1bda131c6a104a8f1ffdab0ac830a63c8048333e9e13b1e13c7eb99e4e87c"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "a7ec2f2b6937ce2c9df49297ba726d9c72c394c6b9428365422acdf6899a1c2c"
+    },
+    {
+      "path": "sdk/ontology/actions/appendAuditTrailEntry.ts",
+      "sha256": "3d5a0e94289b03c651f7c086ee6459694201fcf28fbb55b9bc920fb639af4034"
+    },
+    {
+      "path": "sdk/ontology/actions/closeMatterRecord.ts",
+      "sha256": "3e49d0f7fb0129a9835bb7b2eb3233d16f88cb7481dd00ed2fc3c7db1225c17e"
+    },
+    {
+      "path": "sdk/ontology/actions/deployWorkerVersion.ts",
+      "sha256": "6c46136bdaa564eed2099689940c976ea7ba7141a1f1a349687c3e1313fb6b3f"
+    },
+    {
+      "path": "sdk/ontology/actions/enableDispatchRoute.ts",
+      "sha256": "746920335f700377e5d8cedcc74aeb11d4f5f63c6c411f3f1478cd4ddb6acc63"
+    },
+    {
+      "path": "sdk/ontology/actions/openMatterRecord.ts",
+      "sha256": "4ae071b8a7bcb065ce1d66404eccad21acb4b01f3d9ccf987861e95504ff8fab"
+    },
+    {
+      "path": "sdk/ontology/actions/registerPartyProfile.ts",
+      "sha256": "3394dac5fbc9d7236d9d853e377f85f97b1fa5cc8f26737b5db91deb0e120c23"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "189916e366bee3a0e8c1db26bf06697975e8c793ec73b00547bcea1f1d37375e"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "026a0ae366191f6a959377875713c1ba42526aa496533735e9e90cbd56e4841b"
+    },
+    {
+      "path": "sdk/ontology/objects/AuditTrailEntry.ts",
+      "sha256": "482ee9045ed8a4d9607122fcd4d3842026d3df424f16b64ef0bb114b487f3f15"
+    },
+    {
+      "path": "sdk/ontology/objects/EdgeDispatchRoute.ts",
+      "sha256": "d58c4eecbcced79041cfce9a25a0db713f91757d5296713d8be698db3b82bd86"
+    },
+    {
+      "path": "sdk/ontology/objects/MatterRecord.ts",
+      "sha256": "cbeb3b4856a30bc3c4dff2459dad090a4fc2c7a7073e96c2d3d343af529369f4"
+    },
+    {
+      "path": "sdk/ontology/objects/PartyProfile.ts",
+      "sha256": "ac5a633c878a5622a5048d9550635e7a1bba74157289ce28b783a6a938e7569f"
+    },
+    {
+      "path": "sdk/ontology/objects/WorkerDeployment.ts",
+      "sha256": "89514a29345176cc603ea542db204a18e5d581521bd8dcda8c4269f4ba7d50c3"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

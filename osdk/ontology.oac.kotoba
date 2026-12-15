@@ -1,0 +1,114 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-lawfirm-admin
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.lawfirmadminedge.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-lawfirm-admin")
+  (:iri-base "https://itonami.cloud/ns/lawfirm-admin-edge#")
+
+  (class :lawfirm-admin-edge/MatterRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:lawfirm-admin-edge/DomainGovernedArtifact])
+    (:primary-key :lawfirm-admin-edge/entityId)
+    (:required [:lawfirm-admin-edge/entityId :lawfirm-admin-edge/matterTitle :lawfirm-admin-edge/matterCategory :lawfirm-admin-edge/matterStatus :lawfirm-admin-edge/matterPriority :lawfirm-admin-edge/matterOpenedAt :lawfirm-admin-edge/matterClosedAt])
+    (:invariant "A matter record cannot transition to closed status unless all associated party profiles have been resolved and no active dispatch routes rem")
+    (:meaning "Enforces state transitions on matter records ensuring valid lifecycle progression from open to closed."))
+
+  (class :lawfirm-admin-edge/PartyProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:lawfirm-admin-edge/DomainGovernedArtifact])
+    (:primary-key :lawfirm-admin-edge/entityId)
+    (:required [:lawfirm-admin-edge/entityId :lawfirm-admin-edge/partyName :lawfirm-admin-edge/partyType :lawfirm-admin-edge/partyRole :lawfirm-admin-edge/partyContactEmail :lawfirm-admin-edge/partyRegisteredAt :lawfirm-admin-edge/partyVerified])
+    (:invariant "Every enabled dispatch route must resolve to a reachable target URL, and the route graph must remain acyclic.")
+    (:meaning "Validates that dispatch routes point to reachable upstream targets and that no circular routing exists."))
+
+  (class :lawfirm-admin-edge/EdgeDispatchRoute
+    (:extends [:kotoba/Resource])
+    (:implements [:lawfirm-admin-edge/DomainGovernedArtifact])
+    (:primary-key :lawfirm-admin-edge/entityId)
+    (:required [:lawfirm-admin-edge/entityId :lawfirm-admin-edge/routeNamespace :lawfirm-admin-edge/routeTargetUrl :lawfirm-admin-edge/routeMethod :lawfirm-admin-edge/routeEnabled :lawfirm-admin-edge/routeHitCount :lawfirm-admin-edge/routeLastHitAt])
+    (:invariant "Once an audit trail entry is persisted, its payload hash and timestamp fields are locked and no subsequent update action may alter them.")
+    (:meaning "Guarantees that audit trail entries are append-only and cannot be modified or deleted after creation."))
+
+  (class :lawfirm-admin-edge/WorkerDeployment
+    (:extends [:kotoba/Resource])
+    (:implements [:lawfirm-admin-edge/DomainGovernedArtifact])
+    (:primary-key :lawfirm-admin-edge/entityId)
+    (:required [:lawfirm-admin-edge/entityId :lawfirm-admin-edge/deploymentName :lawfirm-admin-edge/deploymentEntry :lawfirm-admin-edge/deploymentAssetsDir :lawfirm-admin-edge/deploymentVersion :lawfirm-admin-edge/deploymentDeployedAt :lawfirm-admin-edge/deploymentHealthy])
+    (:invariant "A party profile must have verified status before it can be linked as a primary party (plaintiff or defendant) to any matter record.")
+    (:meaning "Controls whether a party profile can be associated with a matter record based on verification status."))
+
+  (class :lawfirm-admin-edge/AuditTrailEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:lawfirm-admin-edge/DomainGovernedArtifact])
+    (:primary-key :lawfirm-admin-edge/entityId)
+    (:required [:lawfirm-admin-edge/entityId :lawfirm-admin-edge/auditActorId :lawfirm-admin-edge/auditActionType :lawfirm-admin-edge/auditTargetEntityId :lawfirm-admin-edge/auditTimestamp :lawfirm-admin-edge/auditPayloadHash :lawfirm-admin-edge/auditImmutable])
+    (:invariant "A worker deployment with healthy status false must not have any enabled dispatch routes active.")
+    (:meaning "Tracks deployment health and ensures that only healthy worker deployments serve live traffic."))
+
+  (relation :lawfirm-admin-edge/matterHasParty
+    (:from :lawfirm-admin-edge/MatterRecord)
+    (:to :lawfirm-admin-edge/PartyProfile)
+    (:foreign-key :lawfirm-admin-edge/entityId))
+
+  (relation :lawfirm-admin-edge/matterHasAuditEntry
+    (:from :lawfirm-admin-edge/MatterRecord)
+    (:to :lawfirm-admin-edge/AuditTrailEntry)
+    (:foreign-key :lawfirm-admin-edge/entityId))
+
+  (relation :lawfirm-admin-edge/workerServesRoute
+    (:from :lawfirm-admin-edge/WorkerDeployment)
+    (:to :lawfirm-admin-edge/EdgeDispatchRoute)
+    (:foreign-key :lawfirm-admin-edge/entityId))
+
+  (relation :lawfirm-admin-edge/routeProcessesMatter
+    (:from :lawfirm-admin-edge/EdgeDispatchRoute)
+    (:to :lawfirm-admin-edge/MatterRecord)
+    (:foreign-key :lawfirm-admin-edge/entityId))
+
+  (relation :lawfirm-admin-edge/auditEntryReferencesParty
+    (:from :lawfirm-admin-edge/AuditTrailEntry)
+    (:to :lawfirm-admin-edge/PartyProfile)
+    (:foreign-key :lawfirm-admin-edge/entityId))
+
+  (action :lawfirm-admin-edge/open-matter-record
+    (:target :lawfirm-admin-edge/MatterRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new matter record with initial status and assigns a priority level."))
+
+  (action :lawfirm-admin-edge/close-matter-record
+    (:target :lawfirm-admin-edge/MatterRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a matter record to closed status and records the closure timestamp."))
+
+  (action :lawfirm-admin-edge/register-party-profile
+    (:target :lawfirm-admin-edge/PartyProfile)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new party (individual or organization) into the firm's party registry."))
+
+  (action :lawfirm-admin-edge/enable-dispatch-route
+    (:target :lawfirm-admin-edge/EdgeDispatchRoute)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Activates an edge dispatch route to begin forwarding XRPC requests to the upstream target."))
+
+  (action :lawfirm-admin-edge/deploy-worker-version
+    (:target :lawfirm-admin-edge/WorkerDeployment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a new deployment of the Cloudflare Worker edge BFF with updated entry point and assets."))
+
+  (action :lawfirm-admin-edge/append-audit-trail-entry
+    (:target :lawfirm-admin-edge/AuditTrailEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable audit entry recording a state-changing operation on a domain entity."))
+
+)

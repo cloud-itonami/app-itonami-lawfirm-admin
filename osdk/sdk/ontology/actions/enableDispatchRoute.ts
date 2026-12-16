@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace enableDispatchRoute {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,38 +47,32 @@ export namespace enableDispatchRoute {
       nullable: false;
       type: 'string';
     };
-    routeEnabled: {
-      displayName: 'RouteEnabled';
+    isEnabled: {
+      displayName: 'IsEnabled';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    routeHitCount: {
-      displayName: 'RouteHitCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    routeLastHitAt: {
-      displayName: 'RouteLastHitAt';
+    lastModifiedAt: {
+      displayName: 'LastModifiedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    routeMethod: {
-      displayName: 'RouteMethod';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    routeNamespace: {
-      displayName: 'RouteNamespace';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    routeTargetUrl: {
-      displayName: 'RouteTargetUrl';
+    routeNsid: {
+      displayName: 'RouteNsid';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -83,6 +83,12 @@ export namespace enableDispatchRoute {
       nullable: true;
       type: 'timestamp';
     };
+    upstreamTarget: {
+      displayName: 'UpstreamTarget';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     validationDigest: {
       displayName: 'ValidationDigest';
       multiplicity: false;
@@ -92,9 +98,11 @@ export namespace enableDispatchRoute {
   };
 
   /**
-   * Activates an edge dispatch route to begin forwarding XRPC requests to the upstream target.
+   * Enables a dispatch route, verifying egress posture before activation.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -105,19 +113,19 @@ export namespace enableDispatchRoute {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly routeEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isEnabled: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly routeHitCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly lastModifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly routeLastHitAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly routeMethod: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly routeNamespace: ActionParam.PrimitiveType<'string'>;
-
-    readonly routeTargetUrl: ActionParam.PrimitiveType<'string'>;
+    readonly routeNsid: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly upstreamTarget: ActionParam.PrimitiveType<'string'>;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
@@ -125,7 +133,7 @@ export namespace enableDispatchRoute {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Activates an edge dispatch route to begin forwarding XRPC requests to the upstream target.
+     * Enables a dispatch route, verifying egress posture before activation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: enableDispatchRoute.Params,
@@ -140,30 +148,31 @@ export namespace enableDispatchRoute {
 }
 
 /**
- * Activates an edge dispatch route to begin forwarding XRPC requests to the upstream target.
+ * Enables a dispatch route, verifying egress posture before activation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [routeEnabled]
- * @param {ActionParam.PrimitiveType<"integer">} [routeHitCount]
- * @param {ActionParam.PrimitiveType<"timestamp">} [routeLastHitAt]
- * @param {ActionParam.PrimitiveType<"string">} routeMethod
- * @param {ActionParam.PrimitiveType<"string">} routeNamespace
- * @param {ActionParam.PrimitiveType<"string">} routeTargetUrl
+ * @param {ActionParam.PrimitiveType<"boolean">} isEnabled
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastModifiedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} routeNsid
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} upstreamTarget
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface enableDispatchRoute extends ActionDefinition<enableDispatchRoute.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'enableDispatchRoute';
-    description: 'Activates an edge dispatch route to begin forwarding XRPC requests to the upstream target.';
+    description: 'Enables a dispatch route, verifying egress posture before activation.';
     displayName: 'Enable Dispatch Route';
     modifiedEntities: {
       EdgeDispatchRoute: {

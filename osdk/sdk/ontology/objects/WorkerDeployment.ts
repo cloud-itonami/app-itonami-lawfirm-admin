@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { EdgeDispatchRoute } from './EdgeDispatchRoute.js';
+import type { AuditTrailEntry } from './AuditTrailEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,25 +18,39 @@ import type {
 
 export namespace WorkerDeployment {
   export type PropertyKeys =
+    | 'assetCount'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'deploymentAssetsDir'
-    | 'deploymentDeployedAt'
-    | 'deploymentEntry'
-    | 'deploymentHealthy'
-    | 'deploymentName'
+    | 'deployedAt'
     | 'deploymentVersion'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isProduction'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly auditTrailEntry: $SingleLinkAccessor<AuditTrailEntry>;
     readonly dispatchRoutes: EdgeDispatchRoute.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AssetCount'
+     */
+    readonly assetCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -45,33 +60,9 @@ export namespace WorkerDeployment {
     /**
      *   property status: active
      *
-     *   display name: 'DeploymentAssetsDir'
+     *   display name: 'DeployedAt'
      */
-    readonly deploymentAssetsDir: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DeploymentDeployedAt'
-     */
-    readonly deploymentDeployedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DeploymentEntry'
-     */
-    readonly deploymentEntry: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DeploymentHealthy'
-     */
-    readonly deploymentHealthy: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DeploymentName'
-     */
-    readonly deploymentName: $PropType['string'] | undefined;
+    readonly deployedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -102,6 +93,24 @@ export namespace WorkerDeployment {
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsProduction'
+     */
+    readonly isProduction: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +153,7 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
     strictProps: WorkerDeployment.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WorkerDeployment';
-    description: 'A Cloudflare Worker deployment artifact that serves as the edge BFF, bundling static assets and fetch handlers.';
+    description: 'A deployment record for the Cloudflare Worker instance serving the lawfirm-admin edge.';
     displayName: 'Worker Deployment';
     icon: {
       type: 'blueprint';
@@ -153,12 +162,13 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      auditTrailEntry: $ObjectMetadata.Link<AuditTrailEntry, false>;
       dispatchRoutes: $ObjectMetadata.Link<EdgeDispatchRoute, true>;
     };
     pluralDisplayName: '';
@@ -168,39 +178,27 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'AssetCount'
+       */
+      assetCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DeploymentAssetsDir'
+       *   display name: 'DeployedAt'
        */
-      deploymentAssetsDir: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DeploymentDeployedAt'
-       */
-      deploymentDeployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DeploymentEntry'
-       */
-      deploymentEntry: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DeploymentHealthy'
-       */
-      deploymentHealthy: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DeploymentName'
-       */
-      deploymentName: $PropertyDef<'string', 'nullable', 'single'>;
+      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,6 +229,24 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsProduction'
+       */
+      isProduction: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

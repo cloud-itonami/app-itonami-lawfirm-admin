@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WorkerDeployment } from './WorkerDeployment.js';
 import type { MatterRecord } from './MatterRecord.js';
+import type { WorkerDeployment } from './WorkerDeployment.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +18,33 @@ import type {
 
 export namespace EdgeDispatchRoute {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'routeEnabled'
-    | 'routeHitCount'
-    | 'routeLastHitAt'
-    | 'routeMethod'
-    | 'routeNamespace'
-    | 'routeTargetUrl'
+    | 'isEnabled'
+    | 'lastModifiedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'routeNsid'
     | 'updatedAt'
+    | 'upstreamTarget'
     | 'validationDigest';
 
   export interface Links {
     readonly matterRecords: MatterRecord.ObjectSet;
-    readonly workerDeployments: $SingleLinkAccessor<WorkerDeployment>;
+    readonly workerDeployment: $SingleLinkAccessor<WorkerDeployment>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,45 +78,45 @@ export namespace EdgeDispatchRoute {
     /**
      *   property status: active
      *
-     *   display name: 'RouteEnabled'
+     *   display name: 'IsEnabled'
      */
-    readonly routeEnabled: $PropType['boolean'] | undefined;
+    readonly isEnabled: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RouteHitCount'
+     *   display name: 'LastModifiedAt'
      */
-    readonly routeHitCount: $PropType['integer'] | undefined;
+    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RouteLastHitAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly routeLastHitAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RouteMethod'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly routeMethod: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RouteNamespace'
+     *   display name: 'RouteNsid'
      */
-    readonly routeNamespace: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'RouteTargetUrl'
-     */
-    readonly routeTargetUrl: $PropType['string'] | undefined;
+    readonly routeNsid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UpstreamTarget'
+     */
+    readonly upstreamTarget: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +153,7 @@ export interface EdgeDispatchRoute extends $ObjectTypeDefinition {
     strictProps: EdgeDispatchRoute.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EdgeDispatchRoute';
-    description: 'A routing configuration that maps XRPC namespace identifiers to upstream dispatch targets within the Cloudflare Worker edge.';
+    description: 'A routing configuration that maps incoming xrpc requests to upstream dispatch targets.';
     displayName: 'Edge Dispatch Route';
     icon: {
       type: 'blueprint';
@@ -155,19 +162,25 @@ export interface EdgeDispatchRoute extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       matterRecords: $ObjectMetadata.Link<MatterRecord, true>;
-      workerDeployments: $ObjectMetadata.Link<WorkerDeployment, false>;
+      workerDeployment: $ObjectMetadata.Link<WorkerDeployment, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,45 +214,45 @@ export interface EdgeDispatchRoute extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RouteEnabled'
+       *   display name: 'IsEnabled'
        */
-      routeEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RouteHitCount'
+       *   display name: 'LastModifiedAt'
        */
-      routeHitCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RouteLastHitAt'
+       *   display name: 'OntologyVerificationState'
        */
-      routeLastHitAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RouteMethod'
+       *   display name: 'RepositoryAnchorId'
        */
-      routeMethod: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RouteNamespace'
+       *   display name: 'RouteNsid'
        */
-      routeNamespace: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'RouteTargetUrl'
-       */
-      routeTargetUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      routeNsid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UpstreamTarget'
+       */
+      upstreamTarget: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

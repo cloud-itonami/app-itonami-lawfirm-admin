@@ -6,49 +6,56 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-lawfirm-admin")
   (:iri-base "https://itonami.cloud/ns/lawfirm-admin-edge#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :lawfirm-admin-edge/MatterRecord
     (:extends [:kotoba/Resource])
-    (:implements [:lawfirm-admin-edge/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :lawfirm-admin-edge/entityId)
-    (:required [:lawfirm-admin-edge/entityId :lawfirm-admin-edge/matterTitle :lawfirm-admin-edge/matterCategory :lawfirm-admin-edge/matterStatus :lawfirm-admin-edge/matterPriority :lawfirm-admin-edge/matterOpenedAt :lawfirm-admin-edge/matterClosedAt])
-    (:invariant "A matter record cannot transition to closed status unless all associated party profiles have been resolved and no active dispatch routes rem")
-    (:meaning "Enforces state transitions on matter records ensuring valid lifecycle progression from open to closed."))
+    (:required [:lawfirm-admin-edge/entityId :lawfirm-admin-edge/matterTitle :lawfirm-admin-edge/matterStatus :lawfirm-admin-edge/matterType :lawfirm-admin-edge/openedAt :lawfirm-admin-edge/closedAt :lawfirm-admin-edge/feeEstimate])
+    (:invariant "matterStatus must be 'closed' if and only if closedAt is non-null; openedAt must precede closedAt.")
+    (:meaning "Enforces that a MatterRecord transitions only through defined lifecycle states (open → active → closed → archived) and that closedAt is set"))
 
   (class :lawfirm-admin-edge/PartyProfile
     (:extends [:kotoba/Resource])
-    (:implements [:lawfirm-admin-edge/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :lawfirm-admin-edge/entityId)
-    (:required [:lawfirm-admin-edge/entityId :lawfirm-admin-edge/partyName :lawfirm-admin-edge/partyType :lawfirm-admin-edge/partyRole :lawfirm-admin-edge/partyContactEmail :lawfirm-admin-edge/partyRegisteredAt :lawfirm-admin-edge/partyVerified])
-    (:invariant "Every enabled dispatch route must resolve to a reachable target URL, and the route graph must remain acyclic.")
-    (:meaning "Validates that dispatch routes point to reachable upstream targets and that no circular routing exists."))
+    (:required [:lawfirm-admin-edge/entityId :lawfirm-admin-edge/partyName :lawfirm-admin-edge/partyType :lawfirm-admin-edge/registeredAt :lawfirm-admin-edge/isActive :lawfirm-admin-edge/contactEmail])
+    (:invariant "A PartyProfile linked to a MatterRecord must have isActive = true and registeredAt set.")
+    (:meaning "Ensures that a PartyProfile is fully registered before being linked to a MatterRecord and that isActive reflects current registration state."))
 
   (class :lawfirm-admin-edge/EdgeDispatchRoute
     (:extends [:kotoba/Resource])
-    (:implements [:lawfirm-admin-edge/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :lawfirm-admin-edge/entityId)
-    (:required [:lawfirm-admin-edge/entityId :lawfirm-admin-edge/routeNamespace :lawfirm-admin-edge/routeTargetUrl :lawfirm-admin-edge/routeMethod :lawfirm-admin-edge/routeEnabled :lawfirm-admin-edge/routeHitCount :lawfirm-admin-edge/routeLastHitAt])
-    (:invariant "Once an audit trail entry is persisted, its payload hash and timestamp fields are locked and no subsequent update action may alter them.")
-    (:meaning "Guarantees that audit trail entries are append-only and cannot be modified or deleted after creation."))
+    (:required [:lawfirm-admin-edge/entityId :lawfirm-admin-edge/routeNsid :lawfirm-admin-edge/upstreamTarget :lawfirm-admin-edge/isEnabled :lawfirm-admin-edge/lastModifiedAt])
+    (:invariant "isEnabled must be false if egressPermitted is false.")
+    (:meaning "Guards the EdgeDispatchRoute against enabling routes where egressPermitted is false, per ADR-2608130100 green-cross policy."))
 
   (class :lawfirm-admin-edge/WorkerDeployment
     (:extends [:kotoba/Resource])
-    (:implements [:lawfirm-admin-edge/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :lawfirm-admin-edge/entityId)
-    (:required [:lawfirm-admin-edge/entityId :lawfirm-admin-edge/deploymentName :lawfirm-admin-edge/deploymentEntry :lawfirm-admin-edge/deploymentAssetsDir :lawfirm-admin-edge/deploymentVersion :lawfirm-admin-edge/deploymentDeployedAt :lawfirm-admin-edge/deploymentHealthy])
-    (:invariant "A party profile must have verified status before it can be linked as a primary party (plaintiff or defendant) to any matter record.")
-    (:meaning "Controls whether a party profile can be associated with a matter record based on verification status."))
+    (:required [:lawfirm-admin-edge/entityId :lawfirm-admin-edge/deploymentVersion :lawfirm-admin-edge/deployedAt :lawfirm-admin-edge/isProduction :lawfirm-admin-edge/assetCount])
+    (:invariant "isProduction must be true only if validationDigest is non-null and matches the current artifact hash.")
+    (:meaning "Binds WorkerDeployment to its validation digest, ensuring that only deployments with a valid SHA-256 digest can be promoted to production."))
 
   (class :lawfirm-admin-edge/AuditTrailEntry
     (:extends [:kotoba/Resource])
-    (:implements [:lawfirm-admin-edge/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :lawfirm-admin-edge/entityId)
-    (:required [:lawfirm-admin-edge/entityId :lawfirm-admin-edge/auditActorId :lawfirm-admin-edge/auditActionType :lawfirm-admin-edge/auditTargetEntityId :lawfirm-admin-edge/auditTimestamp :lawfirm-admin-edge/auditPayloadHash :lawfirm-admin-edge/auditImmutable])
-    (:invariant "A worker deployment with healthy status false must not have any enabled dispatch routes active.")
-    (:meaning "Tracks deployment health and ensures that only healthy worker deployments serve live traffic."))
+    (:required [:lawfirm-admin-edge/entityId :lawfirm-admin-edge/actionName :lawfirm-admin-edge/actorId :lawfirm-admin-edge/occurredAt :lawfirm-admin-edge/isVerified])
+    (:invariant "No AuditTrailEntry may be modified after creation; occurredAt values must be non-decreasing per linked MatterRecord.")
+    (:meaning "Guarantees that AuditTrailEntry records are append-only and that occurredAt is monotonically non-decreasing within a matter's audit trail."))
 
   (relation :lawfirm-admin-edge/matterHasParty
     (:from :lawfirm-admin-edge/MatterRecord)
@@ -60,55 +67,67 @@
     (:to :lawfirm-admin-edge/AuditTrailEntry)
     (:foreign-key :lawfirm-admin-edge/entityId))
 
-  (relation :lawfirm-admin-edge/workerServesRoute
-    (:from :lawfirm-admin-edge/WorkerDeployment)
-    (:to :lawfirm-admin-edge/EdgeDispatchRoute)
-    (:foreign-key :lawfirm-admin-edge/entityId))
-
-  (relation :lawfirm-admin-edge/routeProcessesMatter
+  (relation :lawfirm-admin-edge/dispatchRouteServesMatter
     (:from :lawfirm-admin-edge/EdgeDispatchRoute)
     (:to :lawfirm-admin-edge/MatterRecord)
     (:foreign-key :lawfirm-admin-edge/entityId))
 
-  (relation :lawfirm-admin-edge/auditEntryReferencesParty
-    (:from :lawfirm-admin-edge/AuditTrailEntry)
-    (:to :lawfirm-admin-edge/PartyProfile)
+  (relation :lawfirm-admin-edge/workerDeploymentRoutesTo
+    (:from :lawfirm-admin-edge/WorkerDeployment)
+    (:to :lawfirm-admin-edge/EdgeDispatchRoute)
     (:foreign-key :lawfirm-admin-edge/entityId))
+
+  (relation :lawfirm-admin-edge/auditEntryCoversDeployment
+    (:from :lawfirm-admin-edge/AuditTrailEntry)
+    (:to :lawfirm-admin-edge/WorkerDeployment)
+    (:foreign-key :lawfirm-admin-edge/entityId))
+
+  (cross-relation :lawfirm-admin-edge/lawfirmAdminEdgeToRepositoryAnchor
+    (:from :lawfirm-admin-edge/MatterRecord)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :lawfirm-admin-edge/repositoryAnchorId))
+
+  (cross-relation :lawfirm-admin-edge/lawfirmAdminEdgeToCanonicalParent
+    (:from :lawfirm-admin-edge/MatterRecord)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :lawfirm-admin-edge/canonicalTargetId))
 
   (action :lawfirm-admin-edge/open-matter-record
     (:target :lawfirm-admin-edge/MatterRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new matter record with initial status and assigns a priority level."))
+    (:meaning "Opens a new matter record and sets its status to active with an openedAt timestamp."))
 
   (action :lawfirm-admin-edge/close-matter-record
     (:target :lawfirm-admin-edge/MatterRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transitions a matter record to closed status and records the closure timestamp."))
+    (:meaning "Closes an active matter record, setting closedAt and transitioning status to closed."))
 
   (action :lawfirm-admin-edge/register-party-profile
     (:target :lawfirm-admin-edge/PartyProfile)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new party (individual or organization) into the firm's party registry."))
+    (:meaning "Registers a new party profile and links it to an existing matter record."))
 
   (action :lawfirm-admin-edge/enable-dispatch-route
     (:target :lawfirm-admin-edge/EdgeDispatchRoute)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Activates an edge dispatch route to begin forwarding XRPC requests to the upstream target."))
+    (:meaning "Enables a dispatch route, verifying egress posture before activation."))
 
   (action :lawfirm-admin-edge/deploy-worker-version
     (:target :lawfirm-admin-edge/WorkerDeployment)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records a new deployment of the Cloudflare Worker edge BFF with updated entry point and assets."))
+    (:meaning "Records a new worker deployment with validation digest and routes it to active dispatch routes."))
 
   (action :lawfirm-admin-edge/append-audit-trail-entry
     (:target :lawfirm-admin-edge/AuditTrailEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Appends an immutable audit entry recording a state-changing operation on a domain entity."))
+    (:meaning "Appends an immutable audit entry capturing the current governance action and execution mode."))
 
 )

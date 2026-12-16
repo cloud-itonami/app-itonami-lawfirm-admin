@@ -11,41 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace appendAuditTrailEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    auditActionType: {
-      displayName: 'AuditActionType';
+    actionName: {
+      displayName: 'ActionName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    auditActorId: {
-      displayName: 'AuditActorId';
+    actorId: {
+      displayName: 'ActorId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    auditImmutable: {
-      displayName: 'AuditImmutable';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    auditPayloadHash: {
-      displayName: 'AuditPayloadHash';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
-    };
-    auditTargetEntityId: {
-      displayName: 'AuditTargetEntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    auditTimestamp: {
-      displayName: 'AuditTimestamp';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -77,6 +59,30 @@ export namespace appendAuditTrailEntry {
       nullable: false;
       type: 'string';
     };
+    isVerified: {
+      displayName: 'IsVerified';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    occurredAt: {
+      displayName: 'OccurredAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -92,20 +98,14 @@ export namespace appendAuditTrailEntry {
   };
 
   /**
-   * Appends an immutable audit entry recording a state-changing operation on a domain entity.
+   * Appends an immutable audit entry capturing the current governance action and execution mode.
    */
   export interface Params {
-    readonly auditActionType: ActionParam.PrimitiveType<'string'>;
+    readonly actionName: ActionParam.PrimitiveType<'string'>;
 
-    readonly auditActorId: ActionParam.PrimitiveType<'string'>;
+    readonly actorId: ActionParam.PrimitiveType<'string'>;
 
-    readonly auditImmutable?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly auditPayloadHash?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly auditTargetEntityId: ActionParam.PrimitiveType<'string'>;
-
-    readonly auditTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -117,6 +117,14 @@ export namespace appendAuditTrailEntry {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly occurredAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
@@ -125,7 +133,7 @@ export namespace appendAuditTrailEntry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Appends an immutable audit entry recording a state-changing operation on a domain entity.
+     * Appends an immutable audit entry capturing the current governance action and execution mode.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: appendAuditTrailEntry.Params,
@@ -140,30 +148,31 @@ export namespace appendAuditTrailEntry {
 }
 
 /**
- * Appends an immutable audit entry recording a state-changing operation on a domain entity.
+ * Appends an immutable audit entry capturing the current governance action and execution mode.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} auditActionType
- * @param {ActionParam.PrimitiveType<"string">} auditActorId
- * @param {ActionParam.PrimitiveType<"boolean">} [auditImmutable]
- * @param {ActionParam.PrimitiveType<"string">} [auditPayloadHash]
- * @param {ActionParam.PrimitiveType<"string">} auditTargetEntityId
- * @param {ActionParam.PrimitiveType<"timestamp">} [auditTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} actionName
+ * @param {ActionParam.PrimitiveType<"string">} actorId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"timestamp">} occurredAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface appendAuditTrailEntry extends ActionDefinition<appendAuditTrailEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'appendAuditTrailEntry';
-    description: 'Appends an immutable audit entry recording a state-changing operation on a domain entity.';
+    description: 'Appends an immutable audit entry capturing the current governance action and execution mode.';
     displayName: 'Append Audit Trail Entry';
     modifiedEntities: {
       AuditTrailEntry: {

@@ -4,6 +4,8 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PartyProfile } from './PartyProfile.js';
 import type { AuditTrailEntry } from './AuditTrailEntry.js';
 import type { EdgeDispatchRoute } from './EdgeDispatchRoute.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,27 +21,44 @@ import type {
 
 export namespace MatterRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'closedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'feeEstimate'
     | 'governanceStatus'
-    | 'matterCategory'
-    | 'matterClosedAt'
-    | 'matterOpenedAt'
-    | 'matterPriority'
     | 'matterStatus'
     | 'matterTitle'
+    | 'matterType'
+    | 'ontologyVerificationState'
+    | 'openedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly auditTrailEntries: AuditTrailEntry.ObjectSet;
-    readonly dispatchRoutes: $SingleLinkAccessor<EdgeDispatchRoute>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly dispatchRoute: $SingleLinkAccessor<EdgeDispatchRoute>;
     readonly partyProfiles: PartyProfile.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ClosedAt'
+     */
+    readonly closedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -67,33 +86,15 @@ export namespace MatterRecord {
     /**
      *   property status: active
      *
+     *   display name: 'FeeEstimate'
+     */
+    readonly feeEstimate: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'MatterCategory'
-     */
-    readonly matterCategory: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'MatterClosedAt'
-     */
-    readonly matterClosedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'MatterOpenedAt'
-     */
-    readonly matterOpenedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'MatterPriority'
-     */
-    readonly matterPriority: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -106,6 +107,30 @@ export namespace MatterRecord {
      *   display name: 'MatterTitle'
      */
     readonly matterTitle: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MatterType'
+     */
+    readonly matterType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OpenedAt'
+     */
+    readonly openedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +173,7 @@ export interface MatterRecord extends $ObjectTypeDefinition {
     strictProps: MatterRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MatterRecord';
-    description: 'A legal matter or case managed by the firm, representing the core business entity tracked through the edge BFF.';
+    description: 'A legal matter managed through the lawfirm-admin edge, representing a case or engagement tracked by the firm.';
     displayName: 'Matter Record';
     icon: {
       type: 'blueprint';
@@ -157,20 +182,34 @@ export interface MatterRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       auditTrailEntries: $ObjectMetadata.Link<AuditTrailEntry, true>;
-      dispatchRoutes: $ObjectMetadata.Link<EdgeDispatchRoute, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      dispatchRoute: $ObjectMetadata.Link<EdgeDispatchRoute, false>;
       partyProfiles: $ObjectMetadata.Link<PartyProfile, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ClosedAt'
+       */
+      closedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,33 +237,15 @@ export interface MatterRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FeeEstimate'
+       */
+      feeEstimate: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'MatterCategory'
-       */
-      matterCategory: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'MatterClosedAt'
-       */
-      matterClosedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'MatterOpenedAt'
-       */
-      matterOpenedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'MatterPriority'
-       */
-      matterPriority: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -237,6 +258,30 @@ export interface MatterRecord extends $ObjectTypeDefinition {
        *   display name: 'MatterTitle'
        */
       matterTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MatterType'
+       */
+      matterType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OpenedAt'
+       */
+      openedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

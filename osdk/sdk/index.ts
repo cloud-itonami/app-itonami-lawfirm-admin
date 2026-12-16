@@ -14,7 +14,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   AuditTrailEntry,
   EdgeDispatchRoute,
+  RepositoryAnchor,
   MatterRecord,
+  SekaiShushuDomain,
   PartyProfile,
   WorkerDeployment,
 } from './ontology/objects.js';

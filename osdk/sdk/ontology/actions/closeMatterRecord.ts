@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace closeMatterRecord {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    closedAt: {
+      displayName: 'ClosedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,35 +47,17 @@ export namespace closeMatterRecord {
       nullable: false;
       type: 'string';
     };
+    feeEstimate: {
+      displayName: 'FeeEstimate';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    matterCategory: {
-      displayName: 'MatterCategory';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    matterClosedAt: {
-      displayName: 'MatterClosedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    matterOpenedAt: {
-      displayName: 'MatterOpenedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    matterPriority: {
-      displayName: 'MatterPriority';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     matterStatus: {
       displayName: 'MatterStatus';
@@ -75,6 +69,30 @@ export namespace closeMatterRecord {
       displayName: 'MatterTitle';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    matterType: {
+      displayName: 'MatterType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    openedAt: {
+      displayName: 'OpenedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -92,9 +110,13 @@ export namespace closeMatterRecord {
   };
 
   /**
-   * Transitions a matter record to closed status and records the closure timestamp.
+   * Closes an active matter record, setting closedAt and transitioning status to closed.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly closedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -103,19 +125,21 @@ export namespace closeMatterRecord {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly feeEstimate?: ActionParam.PrimitiveType<'double'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
-
-    readonly matterCategory: ActionParam.PrimitiveType<'string'>;
-
-    readonly matterClosedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly matterOpenedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly matterPriority?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly matterStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly matterTitle: ActionParam.PrimitiveType<'string'>;
+
+    readonly matterType: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly openedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace closeMatterRecord {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transitions a matter record to closed status and records the closure timestamp.
+     * Closes an active matter record, setting closedAt and transitioning status to closed.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: closeMatterRecord.Params,
@@ -140,30 +164,33 @@ export namespace closeMatterRecord {
 }
 
 /**
- * Transitions a matter record to closed status and records the closure timestamp.
+ * Closes an active matter record, setting closedAt and transitioning status to closed.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [closedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"double">} [feeEstimate]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} matterCategory
- * @param {ActionParam.PrimitiveType<"timestamp">} [matterClosedAt]
- * @param {ActionParam.PrimitiveType<"timestamp">} [matterOpenedAt]
- * @param {ActionParam.PrimitiveType<"integer">} [matterPriority]
  * @param {ActionParam.PrimitiveType<"string">} matterStatus
  * @param {ActionParam.PrimitiveType<"string">} matterTitle
+ * @param {ActionParam.PrimitiveType<"string">} matterType
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [openedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface closeMatterRecord extends ActionDefinition<closeMatterRecord.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'closeMatterRecord';
-    description: 'Transitions a matter record to closed status and records the closure timestamp.';
+    description: 'Closes an active matter record, setting closedAt and transitioning status to closed.';
     displayName: 'Close Matter Record';
     modifiedEntities: {
       MatterRecord: {

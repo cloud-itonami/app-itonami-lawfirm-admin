@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-lawfirm-admin
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.lawfirmadminedge.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-lawfirm-admin")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 9116)
+    (:md/sha256 "bf4e32ec59a636d5f07fb7dd4b1486160462820139d73cc5f6034d6979412e3a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "SUBSTRATE-PORT-PENDING.md")
+    (:md/role :doc)
+    (:md/bytes 2369)
+    (:md/sha256 "eee9d1bc0aa61a4a1a422235861d4fc5dc0da04ab3c59bf1ff774ede9641ffde"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 9985)
+    (:md/sha256 "522c953610c97d5179ce47dc47ab35899e74f92c299a42525661d736cbc5217a"))
+
+)

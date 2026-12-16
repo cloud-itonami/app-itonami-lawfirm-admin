@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-lawfirm-admin under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,25 @@ export const objMatterRecord = defineObject({
   apiName: "MatterRecord",
   displayName: "Matter Record",
   pluralDisplayName: "Matter Records",
-  description: "A legal matter or case managed by the firm, representing the core business entity tracked through the edge BFF.",
+  description: "A legal matter managed through the lawfirm-admin edge, representing a case or engagement tracked by the firm.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     matterTitle: str(),
-    matterCategory: str(),
     matterStatus: str(),
-    matterPriority: int(),
-    matterOpenedAt: ts(),
-    matterClosedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    matterType: str(),
+    openedAt: ts(),
+    closedAt: ts(),
+    feeEstimate: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,7 +156,7 @@ export const objPartyProfile = defineObject({
   apiName: "PartyProfile",
   displayName: "Party Profile",
   pluralDisplayName: "Party Profiles",
-  description: "An entity (individual or organization) associated with a legal matter, such as a party, witness, or stakeholder.",
+  description: "A registered party (individual or entity) associated with a matter in the law firm system.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -117,14 +164,16 @@ export const objPartyProfile = defineObject({
     entityId: str(),
     partyName: str(),
     partyType: str(),
-    partyRole: str(),
-    partyContactEmail: str(),
-    partyRegisteredAt: ts(),
-    partyVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registeredAt: ts(),
+    isActive: bool(),
+    contactEmail: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,22 +183,23 @@ export const objEdgeDispatchRoute = defineObject({
   apiName: "EdgeDispatchRoute",
   displayName: "Edge Dispatch Route",
   pluralDisplayName: "Edge Dispatch Routes",
-  description: "A routing configuration that maps XRPC namespace identifiers to upstream dispatch targets within the Cloudflare Worker edge.",
+  description: "A routing configuration that maps incoming xrpc requests to upstream dispatch targets.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    routeNamespace: str(),
-    routeTargetUrl: str(),
-    routeMethod: str(),
-    routeEnabled: bool(),
-    routeHitCount: int(),
-    routeLastHitAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    routeNsid: str(),
+    upstreamTarget: str(),
+    isEnabled: bool(),
+    lastModifiedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -159,22 +209,23 @@ export const objWorkerDeployment = defineObject({
   apiName: "WorkerDeployment",
   displayName: "Worker Deployment",
   pluralDisplayName: "Worker Deployments",
-  description: "A Cloudflare Worker deployment artifact that serves as the edge BFF, bundling static assets and fetch handlers.",
+  description: "A deployment record for the Cloudflare Worker instance serving the lawfirm-admin edge.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    deploymentName: str(),
-    deploymentEntry: str(),
-    deploymentAssetsDir: str(),
     deploymentVersion: str(),
-    deploymentDeployedAt: ts(),
-    deploymentHealthy: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    deployedAt: ts(),
+    isProduction: bool(),
+    assetCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -184,22 +235,23 @@ export const objAuditTrailEntry = defineObject({
   apiName: "AuditTrailEntry",
   displayName: "Audit Trail Entry",
   pluralDisplayName: "Audit Trail Entrys",
-  description: "An immutable log entry recording a state-changing operation or access event within the law firm administration system.",
+  description: "An immutable log entry recording state transitions and governance actions within the edge system.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    auditActorId: str(),
-    auditActionType: str(),
-    auditTargetEntityId: str(),
-    auditTimestamp: ts(),
-    auditPayloadHash: str(),
-    auditImmutable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    actionName: str(),
+    actorId: str(),
+    occurredAt: ts(),
+    isVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -242,40 +294,17 @@ export const linkMatterHasAuditEntry = defineLink({
   toMany: {
     object: objAuditTrailEntry,
     metadata: {
-      apiName: "matterRecords",
-      displayName: "matterRecords",
-      pluralDisplayName: "matterRecords",
+      apiName: "matterRecord",
+      displayName: "matterRecord",
+      pluralDisplayName: "matterRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkWorkerServesRoute = defineLink({
-  apiName: "workerServesRoute",
-  one: {
-    object: objWorkerDeployment,
-    metadata: {
-      apiName: "dispatchRoutes",
-      displayName: "dispatchRoutes",
-      pluralDisplayName: "dispatchRoutes",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objEdgeDispatchRoute,
-    metadata: {
-      apiName: "workerDeployments",
-      displayName: "workerDeployments",
-      pluralDisplayName: "workerDeployments",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkRouteProcessesMatter = defineLink({
-  apiName: "routeProcessesMatter",
+export const linkDispatchRouteServesMatter = defineLink({
+  apiName: "dispatchRouteServesMatter",
   one: {
     object: objEdgeDispatchRoute,
     metadata: {
@@ -288,49 +317,118 @@ export const linkRouteProcessesMatter = defineLink({
   toMany: {
     object: objMatterRecord,
     metadata: {
+      apiName: "dispatchRoute",
+      displayName: "dispatchRoute",
+      pluralDisplayName: "dispatchRoute",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkWorkerDeploymentRoutesTo = defineLink({
+  apiName: "workerDeploymentRoutesTo",
+  one: {
+    object: objWorkerDeployment,
+    metadata: {
       apiName: "dispatchRoutes",
       displayName: "dispatchRoutes",
       pluralDisplayName: "dispatchRoutes",
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objEdgeDispatchRoute,
+    metadata: {
+      apiName: "workerDeployment",
+      displayName: "workerDeployment",
+      pluralDisplayName: "workerDeployment",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAuditEntryReferencesParty = defineLink({
-  apiName: "auditEntryReferencesParty",
+export const linkAuditEntryCoversDeployment = defineLink({
+  apiName: "auditEntryCoversDeployment",
   one: {
     object: objAuditTrailEntry,
     metadata: {
-      apiName: "partyProfiles",
-      displayName: "partyProfiles",
-      pluralDisplayName: "partyProfiles",
+      apiName: "workerDeployments",
+      displayName: "workerDeployments",
+      pluralDisplayName: "workerDeployments",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPartyProfile,
+    object: objWorkerDeployment,
     metadata: {
-      apiName: "auditTrailEntries",
-      displayName: "auditTrailEntries",
-      pluralDisplayName: "auditTrailEntries",
+      apiName: "auditTrailEntry",
+      displayName: "auditTrailEntry",
+      pluralDisplayName: "auditTrailEntry",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "lawfirmAdminEdgeToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "lawfirmAdminEdgeGovernedRecords",
+      displayName: "lawfirmAdminEdgeGovernedRecords",
+      pluralDisplayName: "lawfirmAdminEdgeGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMatterRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "lawfirmAdminEdgeToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "lawfirmAdminEdgeDomainItems",
+      displayName: "lawfirmAdminEdgeDomainItems",
+      pluralDisplayName: "lawfirmAdminEdgeDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMatterRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionOpenMatterRecord = defineCreateObjectAction({
   objectType: objMatterRecord,
   apiName: "open-matter-record",
   displayName: "Open Matter Record",
-  description: "Creates a new matter record with initial status and assigns a priority level.",
+  description: "Opens a new matter record and sets its status to active with an openedAt timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     matterTitle: reqStr(),
-    matterCategory: reqStr(),
     matterStatus: reqStr(),
+    matterType: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -343,13 +441,13 @@ export const actionCloseMatterRecord = defineCreateObjectAction({
   objectType: objMatterRecord,
   apiName: "close-matter-record",
   displayName: "Close Matter Record",
-  description: "Transitions a matter record to closed status and records the closure timestamp.",
+  description: "Closes an active matter record, setting closedAt and transitioning status to closed.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     matterTitle: reqStr(),
-    matterCategory: reqStr(),
     matterStatus: reqStr(),
+    matterType: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -362,13 +460,13 @@ export const actionRegisterPartyProfile = defineCreateObjectAction({
   objectType: objPartyProfile,
   apiName: "register-party-profile",
   displayName: "Register Party Profile",
-  description: "Registers a new party (individual or organization) into the firm's party registry.",
+  description: "Registers a new party profile and links it to an existing matter record.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     partyName: reqStr(),
     partyType: reqStr(),
-    partyRole: reqStr(),
+    registeredAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -381,13 +479,13 @@ export const actionEnableDispatchRoute = defineCreateObjectAction({
   objectType: objEdgeDispatchRoute,
   apiName: "enable-dispatch-route",
   displayName: "Enable Dispatch Route",
-  description: "Activates an edge dispatch route to begin forwarding XRPC requests to the upstream target.",
+  description: "Enables a dispatch route, verifying egress posture before activation.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    routeNamespace: reqStr(),
-    routeTargetUrl: reqStr(),
-    routeMethod: reqStr(),
+    routeNsid: reqStr(),
+    upstreamTarget: reqStr(),
+    isEnabled: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -400,13 +498,13 @@ export const actionDeployWorkerVersion = defineCreateObjectAction({
   objectType: objWorkerDeployment,
   apiName: "deploy-worker-version",
   displayName: "Deploy Worker Version",
-  description: "Records a new deployment of the Cloudflare Worker edge BFF with updated entry point and assets.",
+  description: "Records a new worker deployment with validation digest and routes it to active dispatch routes.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    deploymentName: reqStr(),
-    deploymentEntry: reqStr(),
-    deploymentAssetsDir: reqStr(),
+    deploymentVersion: reqStr(),
+    deployedAt: reqTs(),
+    isProduction: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,13 +517,13 @@ export const actionAppendAuditTrailEntry = defineCreateObjectAction({
   objectType: objAuditTrailEntry,
   apiName: "append-audit-trail-entry",
   displayName: "Append Audit Trail Entry",
-  description: "Appends an immutable audit entry recording a state-changing operation on a domain entity.",
+  description: "Appends an immutable audit entry capturing the current governance action and execution mode.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    auditActorId: reqStr(),
-    auditActionType: reqStr(),
-    auditTargetEntityId: reqStr(),
+    actionName: reqStr(),
+    actorId: reqStr(),
+    occurredAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

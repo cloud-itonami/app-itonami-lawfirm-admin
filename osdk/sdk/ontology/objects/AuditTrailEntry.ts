@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MatterRecord } from './MatterRecord.js';
-import type { PartyProfile } from './PartyProfile.js';
+import type { WorkerDeployment } from './WorkerDeployment.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,62 +18,45 @@ import type {
 
 export namespace AuditTrailEntry {
   export type PropertyKeys =
-    | 'auditActionType'
-    | 'auditActorId'
-    | 'auditImmutable'
-    | 'auditPayloadHash'
-    | 'auditTargetEntityId'
-    | 'auditTimestamp'
+    | 'actionName'
+    | 'actorId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isVerified'
+    | 'occurredAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly matterRecords: $SingleLinkAccessor<MatterRecord>;
-    readonly partyProfiles: PartyProfile.ObjectSet;
+    readonly matterRecord: $SingleLinkAccessor<MatterRecord>;
+    readonly workerDeployments: WorkerDeployment.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AuditActionType'
+     *   display name: 'ActionName'
      */
-    readonly auditActionType: $PropType['string'] | undefined;
+    readonly actionName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AuditActorId'
+     *   display name: 'ActorId'
      */
-    readonly auditActorId: $PropType['string'] | undefined;
+    readonly actorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AuditImmutable'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly auditImmutable: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'AuditPayloadHash'
-     */
-    readonly auditPayloadHash: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'AuditTargetEntityId'
-     */
-    readonly auditTargetEntityId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'AuditTimestamp'
-     */
-    readonly auditTimestamp: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,6 +87,30 @@ export namespace AuditTrailEntry {
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsVerified'
+     */
+    readonly isVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OccurredAt'
+     */
+    readonly occurredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +153,7 @@ export interface AuditTrailEntry extends $ObjectTypeDefinition {
     strictProps: AuditTrailEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AuditTrailEntry';
-    description: 'An immutable log entry recording a state-changing operation or access event within the law firm administration system.';
+    description: 'An immutable log entry recording state transitions and governance actions within the edge system.';
     displayName: 'Audit Trail Entry';
     icon: {
       type: 'blueprint';
@@ -155,14 +162,14 @@ export interface AuditTrailEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      matterRecords: $ObjectMetadata.Link<MatterRecord, false>;
-      partyProfiles: $ObjectMetadata.Link<PartyProfile, true>;
+      matterRecord: $ObjectMetadata.Link<MatterRecord, false>;
+      workerDeployments: $ObjectMetadata.Link<WorkerDeployment, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,39 +178,21 @@ export interface AuditTrailEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AuditActionType'
+       *   display name: 'ActionName'
        */
-      auditActionType: $PropertyDef<'string', 'nullable', 'single'>;
+      actionName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AuditActorId'
+       *   display name: 'ActorId'
        */
-      auditActorId: $PropertyDef<'string', 'nullable', 'single'>;
+      actorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AuditImmutable'
+       *   display name: 'CanonicalTargetId'
        */
-      auditImmutable: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'AuditPayloadHash'
-       */
-      auditPayloadHash: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'AuditTargetEntityId'
-       */
-      auditTargetEntityId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'AuditTimestamp'
-       */
-      auditTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,6 +223,30 @@ export interface AuditTrailEntry extends $ObjectTypeDefinition {
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsVerified'
+       */
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OccurredAt'
+       */
+      occurredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

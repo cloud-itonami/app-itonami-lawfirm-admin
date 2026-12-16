@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MatterRecord } from './MatterRecord.js';
-import type { AuditTrailEntry } from './AuditTrailEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +17,39 @@ import type {
 
 export namespace PartyProfile {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'contactEmail'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'partyContactEmail'
+    | 'isActive'
+    | 'ontologyVerificationState'
     | 'partyName'
-    | 'partyRegisteredAt'
-    | 'partyRole'
     | 'partyType'
-    | 'partyVerified'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly auditTrailEntries: $SingleLinkAccessor<AuditTrailEntry>;
     readonly matterRecords: $SingleLinkAccessor<MatterRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContactEmail'
+     */
+    readonly contactEmail: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,9 +83,15 @@ export namespace PartyProfile {
     /**
      *   property status: active
      *
-     *   display name: 'PartyContactEmail'
+     *   display name: 'IsActive'
      */
-    readonly partyContactEmail: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,27 +101,21 @@ export namespace PartyProfile {
     /**
      *   property status: active
      *
-     *   display name: 'PartyRegisteredAt'
-     */
-    readonly partyRegisteredAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'PartyRole'
-     */
-    readonly partyRole: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'PartyType'
      */
     readonly partyType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PartyVerified'
+     *   display name: 'RegisteredAt'
      */
-    readonly partyVerified: $PropType['boolean'] | undefined;
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +158,7 @@ export interface PartyProfile extends $ObjectTypeDefinition {
     strictProps: PartyProfile.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PartyProfile';
-    description: 'An entity (individual or organization) associated with a legal matter, such as a party, witness, or stakeholder.';
+    description: 'A registered party (individual or entity) associated with a matter in the law firm system.';
     displayName: 'Party Profile';
     icon: {
       type: 'blueprint';
@@ -155,19 +167,30 @@ export interface PartyProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      auditTrailEntries: $ObjectMetadata.Link<AuditTrailEntry, false>;
       matterRecords: $ObjectMetadata.Link<MatterRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContactEmail'
+       */
+      contactEmail: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,9 +224,15 @@ export interface PartyProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PartyContactEmail'
+       *   display name: 'IsActive'
        */
-      partyContactEmail: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,27 +242,21 @@ export interface PartyProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PartyRegisteredAt'
-       */
-      partyRegisteredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'PartyRole'
-       */
-      partyRole: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'PartyType'
        */
       partyType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PartyVerified'
+       *   display name: 'RegisteredAt'
        */
-      partyVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
